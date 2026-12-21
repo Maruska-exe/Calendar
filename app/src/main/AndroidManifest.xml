@@ -313,6 +313,10 @@
             android:exported="false" />
 
         <receiver
+            android:name=".receivers.WidgetMidnightRefreshReceiver"
+            android:exported="false" />
+
+        <receiver
             android:name=".receivers.DummyAlarmReceiver"
             android:exported="false" />
 

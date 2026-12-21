@@ -31,14 +31,39 @@ class MyWidgetMonthlyProvider : AppWidgetProvider() {
 
     companion object {
         private var targetDate = DateTime.now().withDayOfMonth(1)
+        private var currentMonth = targetDate
     }
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         performUpdate(context)
+        context.scheduleWidgetMidnightRefresh()
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        context.scheduleWidgetMidnightRefresh()
     }
 
     private fun performUpdate(context: Context) {
+        followCurrentMonth()
         MonthlyCalendarImpl(monthlyCalendar, context).getMonth(targetDate)
+    }
+
+    /**
+     * When a new month starts, move the widget to it too, unless the user navigated to another month.
+     */
+    private fun followCurrentMonth() {
+        val thisMonth = DateTime.now().withDayOfMonth(1)
+        if (!isSameMonth(thisMonth, currentMonth)) {
+            if (isSameMonth(targetDate, currentMonth)) {
+                targetDate = thisMonth
+            }
+            currentMonth = thisMonth
+        }
+    }
+
+    private fun isSameMonth(first: DateTime, second: DateTime): Boolean {
+        return first.year == second.year && first.monthOfYear == second.monthOfYear
     }
 
     private fun getComponentName(context: Context) = ComponentName(context, MyWidgetMonthlyProvider::class.java)

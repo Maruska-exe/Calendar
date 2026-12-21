@@ -62,6 +62,7 @@ import org.fossify.calendar.helpers.REMINDER_NOTIFICATION
 import org.fossify.calendar.helpers.REMINDER_OFF
 import org.fossify.calendar.helpers.SCHEDULE_CALDAV_REQUEST_CODE
 import org.fossify.calendar.helpers.WEEK
+import org.fossify.calendar.helpers.WIDGET_MIDNIGHT_REFRESH_REQUEST_CODE
 import org.fossify.calendar.helpers.YEAR
 import org.fossify.calendar.helpers.generateImportId
 import org.fossify.calendar.helpers.getActivityToOpen
@@ -84,6 +85,7 @@ import org.fossify.calendar.receivers.AutomaticBackupReceiver
 import org.fossify.calendar.receivers.CalDAVSyncReceiver
 import org.fossify.calendar.receivers.DummyAlarmReceiver
 import org.fossify.calendar.receivers.NotificationReceiver
+import org.fossify.calendar.receivers.WidgetMidnightRefreshReceiver
 import org.fossify.calendar.services.MarkCompletedService
 import org.fossify.calendar.services.SnoozeService
 import org.fossify.commons.extensions.adjustAlpha
@@ -185,6 +187,56 @@ fun Context.updateDateWidget() {
         }
     }
 }
+
+fun Context.hasAnyWidgets(): Boolean {
+    val appWidgetManager = AppWidgetManager.getInstance(applicationContext) ?: return false
+    return arrayOf(
+        MyWidgetMonthlyProvider::class.java,
+        MyWidgetListProvider::class.java,
+        MyWidgetDateProvider::class.java
+    ).any {
+        appWidgetManager.getAppWidgetIds(ComponentName(applicationContext, it)).isNotEmpty()
+    }
+}
+
+private fun Context.getWidgetMidnightRefreshIntent(): PendingIntent {
+    val intent = Intent(applicationContext, WidgetMidnightRefreshReceiver::class.java)
+    return PendingIntent.getBroadcast(
+        applicationContext,
+        WIDGET_MIDNIGHT_REFRESH_REQUEST_CODE,
+        intent,
+        PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+}
+
+/**
+ * Widgets highlight "today", so they have to be redrawn when the day changes. The periodic updates
+ * requested via updatePeriodMillis are inexact and get deferred while the device is idle, which
+ * can leave yesterday highlighted for hours or even days.
+ *
+ * The alarm is non-wakeup: if the device is asleep at midnight, it fires on the next wake-up,
+ * which is when the widget is seen again. It is re-armed on every widget update.
+ */
+fun Context.scheduleWidgetMidnightRefresh() {
+    val pendingIntent = getWidgetMidnightRefreshIntent()
+    if (!hasAnyWidgets()) {
+        getAlarmManager().cancel(pendingIntent)
+        return
+    }
+
+    val nextMidnight = DateTime.now()
+        .plusDays(1)
+        .withTimeAtStartOfDay()
+        .plusSeconds(WIDGET_MIDNIGHT_REFRESH_DELAY_SECONDS)
+    setExactAlarm(
+        triggerAtMillis = nextMidnight.millis,
+        operation = pendingIntent,
+        type = AlarmManager.RTC
+    )
+}
+
+// small delay so that "now" is safely past midnight when the widgets are rebuilt
+private const val WIDGET_MIDNIGHT_REFRESH_DELAY_SECONDS = 5
 
 fun Context.scheduleAllEvents() {
     val events = eventsDB.getEventsOrTasksAtReboot(getNowSeconds())

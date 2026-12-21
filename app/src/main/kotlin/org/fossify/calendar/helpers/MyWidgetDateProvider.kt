@@ -10,6 +10,7 @@ import android.widget.RemoteViews
 import org.fossify.calendar.R
 import org.fossify.calendar.activities.SplashActivity
 import org.fossify.calendar.extensions.config
+import org.fossify.calendar.extensions.scheduleWidgetMidnightRefresh
 import org.fossify.commons.extensions.applyColorFilter
 import org.fossify.commons.extensions.getLaunchIntent
 
@@ -29,6 +30,13 @@ class MyWidgetDateProvider : AppWidgetProvider() {
 
             appWidgetManager.notifyAppWidgetViewDataChanged(it, R.id.widget_date_holder)
         }
+
+        context.scheduleWidgetMidnightRefresh()
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        context.scheduleWidgetMidnightRefresh()
     }
 
     private fun getComponentName(context: Context) = ComponentName(context, MyWidgetDateProvider::class.java)

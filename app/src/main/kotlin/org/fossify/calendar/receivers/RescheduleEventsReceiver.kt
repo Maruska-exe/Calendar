@@ -5,6 +5,8 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import org.fossify.calendar.extensions.notifyRunningEvents
+import org.fossify.calendar.extensions.scheduleWidgetMidnightRefresh
+import org.fossify.calendar.extensions.updateWidgets
 import org.fossify.calendar.jobs.AppStartupWorker
 import org.fossify.commons.helpers.ensureBackgroundThread
 
@@ -13,6 +15,10 @@ class RescheduleEventsReceiver : BroadcastReceiver() {
     @SuppressLint("UnsafeProtectedBroadcastReceiver")
     override fun onReceive(context: Context, intent: Intent) {
         val action = intent.action ?: return
+        // the date may have changed (time or time zone change) and any pending alarm was cleared on reboot
+        context.updateWidgets()
+        context.scheduleWidgetMidnightRefresh()
+
         AppStartupWorker.start(
             context = context,
             replaceExistingWork = action == Intent.ACTION_TIME_CHANGED

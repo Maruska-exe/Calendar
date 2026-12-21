@@ -14,6 +14,7 @@ import org.fossify.calendar.activities.SplashActivity
 import org.fossify.calendar.extensions.config
 import org.fossify.calendar.extensions.getWidgetFontSize
 import org.fossify.calendar.extensions.launchNewEventOrTaskActivity
+import org.fossify.calendar.extensions.scheduleWidgetMidnightRefresh
 import org.fossify.calendar.extensions.widgetsDB
 import org.fossify.calendar.services.WidgetService
 import org.fossify.calendar.services.WidgetServiceEmpty
@@ -28,6 +29,12 @@ class MyWidgetListProvider : AppWidgetProvider() {
 
     override fun onUpdate(context: Context, appWidgetManager: AppWidgetManager, appWidgetIds: IntArray) {
         performUpdate(context)
+        context.scheduleWidgetMidnightRefresh()
+    }
+
+    override fun onDisabled(context: Context) {
+        super.onDisabled(context)
+        context.scheduleWidgetMidnightRefresh()
     }
 
     private fun performUpdate(context: Context) {
