@@ -7,6 +7,7 @@
 >
 > - Fix: branch [`fix/widget-midnight-refresh`](https://github.com/Maruska-exe/Calendar/tree/fix/widget-midnight-refresh)
 > - Test build: [widget-fix-test-1](https://github.com/Maruska-exe/Calendar/releases/tag/widget-fix-test-1)
+> - Tested on: Redmi Pad 2 Pro (HyperOS 4.0.2, Android 17), Pixel (latest GrapheneOS), Nokia 2.4 (Android 12)
 >
 > Everything else is the original Fossify Calendar. The fix is meant to be contributed upstream.
 
