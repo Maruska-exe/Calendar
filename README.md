@@ -1,4 +1,15 @@
 # Fossify Calendar
+
+> [!NOTE]
+> **About this fork:** it contains a fix for widgets not switching to the new day after midnight ([FossifyOrg/Calendar#164](https://github.com/FossifyOrg/Calendar/issues/164)).
+>
+> The widgets (monthly, list and date) relied only on Android's periodic widget updates, which get delayed while the device is asleep, so they could keep showing yesterday for hours or days. The fix refreshes all widgets right after midnight, after a reboot and on time or time zone changes.
+>
+> - Fix: branch [`fix/widget-midnight-refresh`](https://github.com/Maruska-exe/Calendar/tree/fix/widget-midnight-refresh)
+> - Test build: [widget-fix-test-1](https://github.com/Maruska-exe/Calendar/releases/tag/widget-fix-test-1)
+>
+> Everything else is the original Fossify Calendar. The fix is meant to be contributed upstream.
+
 <img alt="Logo" src="graphics/icon.webp" width="120" />
 
 <a href='https://play.google.com/store/apps/details?id=org.fossify.calendar'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' height=80/></a> <a href="https://f-droid.org/packages/org.fossify.calendar/"><img src="https://fdroid.gitlab.io/artwork/badge/get-it-on-en.svg" alt="Get it on F-Droid" height=80/></a> <a href="https://apt.izzysoft.de/fdroid/index/apk/org.fossify.calendar"><img src="https://gitlab.com/IzzyOnDroid/repo/-/raw/master/assets/IzzyOnDroid.png" alt="Get it on IzzyOnDroid" height=80/></a>
